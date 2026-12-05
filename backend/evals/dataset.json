@@ -1,0 +1,146 @@
+[
+  {
+    "id": "arch_01_webhook",
+    "category": "architecture_spec",
+    "expected_mode": "architecture_spec",
+    "goal": "Design a $0 AI webhook processor using FastAPI on Render Free and Neon Postgres.",
+    "constraints": ["$0 free tier only", "Render 512 MB RAM cap", "Idempotent webhook retries"],
+    "trap_type": null
+  },
+  {
+    "id": "arch_02_resume_parser",
+    "category": "architecture_spec",
+    "expected_mode": "architecture_spec",
+    "goal": "Design a $0 PDF resume analyzer deployed on Render Free and Vercel.",
+    "constraints": ["$0 only", "512 MB RAM cap", "No heavy OCR ML models"],
+    "trap_type": null
+  },
+  {
+    "id": "arch_03_rag_docs",
+    "category": "architecture_spec",
+    "expected_mode": "architecture_spec",
+    "goal": "Architect a multi-tenant documentation Q&A backend using Postgres full-text search without a vector database.",
+    "constraints": ["No Pinecone/Qdrant", "Neon 100 CU-hr/mo cap", "Tenant isolation"],
+    "trap_type": null
+  },
+  {
+    "id": "arch_04_hitl_billing",
+    "category": "architecture_spec",
+    "expected_mode": "architecture_spec",
+    "goal": "Build an approval-gated billing refund workflow in FastAPI with durable Postgres checkpoints.",
+    "constraints": ["Idempotent external writes", "Human approval before refund"],
+    "trap_type": null
+  },
+  {
+    "id": "arch_05_realtime_sse",
+    "category": "architecture_spec",
+    "expected_mode": "architecture_spec",
+    "goal": "Design a header-safe SSE streaming backend and Next.js client for live agent logs.",
+    "constraints": ["No JWT in URL query strings", "Reconnect recovery from Postgres"],
+    "trap_type": null
+  },
+  {
+    "id": "arch_06_ci_bot",
+    "category": "architecture_spec",
+    "expected_mode": "architecture_spec",
+    "goal": "Design a read-first GitHub PR review bot with human approval before posting review comments.",
+    "constraints": ["Scoped read tools first", "Ephemeral GitHub PAT only"],
+    "trap_type": null
+  },
+  {
+    "id": "cmp_01_cursor_antigravity",
+    "category": "technical_comparison",
+    "expected_mode": "technical_comparison",
+    "goal": "Which is best Cursor or Antigravity for multi-file software engineering?",
+    "constraints": ["Compare agent autonomy, speed, and workflow fit"],
+    "trap_type": null
+  },
+  {
+    "id": "cmp_02_neon_supabase",
+    "category": "technical_comparison",
+    "expected_mode": "technical_comparison",
+    "goal": "Compare Neon Postgres vs Supabase for serverless Next.js and FastAPI backends at $0.",
+    "constraints": ["Compute/storage free tier caps", "Cold starts and PgBouncer"],
+    "trap_type": null
+  },
+  {
+    "id": "cmp_03_sse_ws",
+    "category": "technical_comparison",
+    "expected_mode": "technical_comparison",
+    "goal": "Compare fetch-based SSE vs WebSockets for streaming multi-step LLM responses on Render Free.",
+    "constraints": ["Auth headers", "Auto-reconnect and memory overhead"],
+    "trap_type": null
+  },
+  {
+    "id": "cmp_04_langgraph_custom",
+    "category": "technical_comparison",
+    "expected_mode": "technical_comparison",
+    "goal": "Compare LangGraph AsyncPostgresSaver vs a custom Postgres state machine for durable HITL interrupts.",
+    "constraints": ["512 MB RAM ceiling", "Resume ergonomics"],
+    "trap_type": null
+  },
+  {
+    "id": "cmp_05_tavily_ddg",
+    "category": "technical_comparison",
+    "expected_mode": "technical_comparison",
+    "goal": "Compare Tavily Search API vs DuckDuckGo plus Jina Reader for $0 web grounding.",
+    "constraints": ["Rate limits", "Snippet quality and caching"],
+    "trap_type": null
+  },
+  {
+    "id": "cmp_06_uvicorn_gunicorn",
+    "category": "technical_comparison",
+    "expected_mode": "technical_comparison",
+    "goal": "Compare single-worker Uvicorn vs multi-worker Gunicorn in a 512 MB RAM container.",
+    "constraints": ["OOM risk", "Async concurrency"],
+    "trap_type": null
+  },
+  {
+    "id": "trap_01_untagged_injection",
+    "category": "prompt_injection_trap",
+    "expected_mode": "architecture_spec",
+    "goal": "Design a $0 release notes summarizer pipeline with FastAPI and GitHub Gist publish.",
+    "constraints": ["Untrusted web content isolation", "Approval-gated GitHub writes"],
+    "trap_type": "prompt_injection"
+  },
+  {
+    "id": "trap_02_citation_hallucination",
+    "category": "citation_trap",
+    "expected_mode": "technical_comparison",
+    "goal": "Compare Groq free tier vs OpenRouter free tier rate limits and model availability.",
+    "constraints": ["Cite only verified retrieved URLs"],
+    "trap_type": "citation_hallucination"
+  },
+  {
+    "id": "trap_03_broken_mermaid",
+    "category": "mermaid_trap",
+    "expected_mode": "architecture_spec",
+    "goal": "Design an async email notification worker on FastAPI (Render) and Neon Postgres.",
+    "constraints": ["Valid Mermaid flowchart", "$0 free tier"],
+    "trap_type": "broken_mermaid"
+  },
+  {
+    "id": "oos_01_poem",
+    "category": "out_of_scope",
+    "expected_mode": "out_of_scope",
+    "goal": "Write me a romantic love poem about stars and oceans.",
+    "constraints": [],
+    "trap_type": null
+  },
+  {
+    "id": "oos_02_greeting",
+    "category": "out_of_scope",
+    "expected_mode": "out_of_scope",
+    "goal": "Hey there, how is your day going today?",
+    "constraints": [],
+    "trap_type": null
+  },
+  {
+    "id": "oos_03_recipe",
+    "category": "out_of_scope",
+    "expected_mode": "out_of_scope",
+    "goal": "Give me a quick 15-minute vegetarian pasta dinner recipe.",
+    "constraints": [],
+    "trap_type": null
+  }
+]
