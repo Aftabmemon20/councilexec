@@ -508,9 +508,8 @@ export default function DeliberationFeed({
                 <div className="w-full flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                        isFailed ? "bg-rose-400" : meta.dotClass
-                      }`}
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${isFailed ? "bg-rose-400" : meta.dotClass
+                        }`}
                     />
                     {isExpanded && isJudge ? (
                       <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-sem-violet font-semibold shrink-0">

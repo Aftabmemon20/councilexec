@@ -20,6 +20,7 @@ import app.db as db_mod
 import app.graph.workflow as wf
 import app.main as main_mod
 import app.tools as tools_mod
+from app.config import get_settings
 from app.llm_router import LLMRouter
 
 
@@ -206,12 +207,13 @@ def api_env(monkeypatch) -> ApiFakeDb:
     monkeypatch.setattr(tools_mod, "get_tool_cache", db.get_tool_cache)
     monkeypatch.setattr(tools_mod, "set_tool_cache", db.set_tool_cache)
 
-    monkeypatch.setattr(main_mod, "_compiled_graph", wf.compile_council_graph(MemorySaver()))
-    monkeypatch.setattr(main_mod, "run_semaphore", asyncio.Semaphore(3))
     monkeypatch.setenv("GEMINI_API_KEY", "AIza_test")
     monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
     monkeypatch.setenv("GROQ_FALLBACK_MODELS", "")
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk_or_test")
+    get_settings.cache_clear()
+    monkeypatch.setattr(main_mod, "_compiled_graph", wf.compile_council_graph(MemorySaver()))
+    monkeypatch.setattr(main_mod, "run_semaphore", asyncio.Semaphore(3))
     return db
 
 
