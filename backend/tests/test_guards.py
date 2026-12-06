@@ -13,7 +13,12 @@ import time
 from app.auth import InMemoryIpLimiter
 from app.llm_router import CircuitBreaker
 from app.tools import is_safe_public_url, sanitize_untrusted_source
-from app.verifiers import lint_mermaid, reindex_and_clean_spec, verify_citations
+from app.verifiers import (
+    lint_mermaid,
+    reindex_and_clean_spec,
+    sanitize_mermaid,
+    verify_citations,
+)
 
 
 def test_circuit_breaker_lifecycle():
@@ -55,6 +60,15 @@ def test_lint_mermaid_catches_unquoted_parens_and_accepts_valid_and_cylinders():
     ok2, err2 = lint_mermaid(good)
     assert ok2 is True
     assert err2 is None
+
+
+def test_sanitize_mermaid_quotes_special_pipe_edge_labels():
+    raw = "flowchart TB\n  Client -->|HTTP POST (Payload <= 256KB)| API"
+    sanitized = sanitize_mermaid(raw)
+    assert sanitized == 'flowchart TB\n  Client -->|"HTTP POST (Payload <= 256KB)"| API'
+    ok, err = lint_mermaid(sanitized)
+    assert ok is True
+    assert err is None
 
 
 def test_prompt_injection_wrapper_and_ssrf_guard():

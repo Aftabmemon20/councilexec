@@ -222,11 +222,38 @@ def reindex_and_clean_spec(
     return reindexed_md, clean_title, clean_verdict, final_ver
 
 
-def clean_mermaid_fences(mermaid_code: str | None) -> str:
+_MERMAID_EDGE_LABEL_RE = re.compile(
+    r"((?:<)?(?:-\.+-|-{2,}|={2,})(?:[>ox])?)\s*\|([^|\r\n]+)\|"
+)
+_MERMAID_EDGE_SPECIAL_CHARS_RE = re.compile(r"[()\[\]{}<>:;&]")
+
+
+def sanitize_mermaid(mermaid_code: str | None) -> str:
+    """
+    Deterministically wrap unquoted pipe edge labels `|...|` containing special
+    characters in straight double quotes `|"..."|` and escape inner quotes as `#quot;`.
+    """
     code = (mermaid_code or "").strip()
     code = re.sub(r"^```(?:mermaid)?\s*", "", code)
     code = re.sub(r"\s*```$", "", code).strip()
-    return code
+    if not code:
+        return ""
+
+    def _quote_edge(match: re.Match[str]) -> str:
+        arrow = match.group(1)
+        label = match.group(2).strip()
+        if len(label) >= 2 and label.startswith('"') and label.endswith('"'):
+            return f"{arrow}|{label}|"
+        if _MERMAID_EDGE_SPECIAL_CHARS_RE.search(label):
+            escaped = label.replace('"', "#quot;")
+            return f'{arrow}|"{escaped}"|'
+        return match.group(0)
+
+    return _MERMAID_EDGE_LABEL_RE.sub(_quote_edge, code)
+
+
+def clean_mermaid_fences(mermaid_code: str | None) -> str:
+    return sanitize_mermaid(mermaid_code)
 
 
 def lint_mermaid(mermaid_code: str) -> tuple[bool, str | None]:

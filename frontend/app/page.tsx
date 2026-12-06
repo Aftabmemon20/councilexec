@@ -441,7 +441,7 @@ export default function CouncilExecStudio() {
           }
         }
       )
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       alive = false;
     };
@@ -521,7 +521,7 @@ export default function CouncilExecStudio() {
   }
 
   async function handleSignOut() {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => { });
     setAuthToken("");
     setUserBadge(null);
   }

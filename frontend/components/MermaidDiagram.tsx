@@ -8,6 +8,34 @@ interface Props {
   onExpand?: () => void;
 }
 
+const MERMAID_EDGE_LABEL_RE =
+  /((?:<)?(?:-\.+-|-{2,}|={2,})(?:[>ox])?)\s*\|([^|\r\n]+)\|/g;
+const MERMAID_EDGE_SPECIAL_CHARS_RE = /[()\[\]{}<>:;&]/;
+
+export function sanitizeMermaid(raw: string): string {
+  const cleaned = (raw || "")
+    .trim()
+    .replace(/^```(?:mermaid)?\s*/, "")
+    .replace(/\s*```$/, "")
+    .trim();
+  if (!cleaned) return "";
+
+  return cleaned.replace(
+    MERMAID_EDGE_LABEL_RE,
+    (full, arrow: string, rawLabel: string) => {
+      const label = rawLabel.trim();
+      if (label.length >= 2 && label.startsWith('"') && label.endsWith('"')) {
+        return `${arrow}|${label}|`;
+      }
+      if (MERMAID_EDGE_SPECIAL_CHARS_RE.test(label)) {
+        const escaped = label.replace(/"/g, "#quot;");
+        return `${arrow}|"${escaped}"|`;
+      }
+      return full;
+    }
+  );
+}
+
 export default function MermaidDiagram({
   code,
   embedded = false,
@@ -48,7 +76,8 @@ export default function MermaidDiagram({
         });
         renderCountRef.current += 1;
         const chartId = `m_${uid}_${renderCountRef.current}`;
-        const { svg: outSvg } = await mermaid.render(chartId, code);
+        const sanitizedCode = sanitizeMermaid(code);
+        const { svg: outSvg } = await mermaid.render(chartId, sanitizedCode);
         if (!cancelled) {
           setSvg(outSvg);
           setRenderError(null);
