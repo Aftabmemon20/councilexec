@@ -121,7 +121,7 @@ def is_plausible_byok_key(byok_key: str | None, byok_provider: str | None = None
     prefixes = {
         "anthropic": ("sk-ant-",),
         "openai": ("sk-",),
-        "gemini": ("AIza",),
+        "gemini": ("AIza", "AQ."),
         "groq": ("gsk_",),
         "openrouter": ("sk-or-",),
     }
@@ -129,7 +129,7 @@ def is_plausible_byok_key(byok_key: str | None, byok_provider: str | None = None
         expected = prefixes.get(byok_provider.lower().strip())
         if expected:
             return cleaned.startswith(expected)
-    return cleaned.startswith(("sk-", "AIza", "gsk_"))
+    return cleaned.startswith(("sk-", "AIza", "AQ.", "gsk_"))
 
 
 async def get_current_user(

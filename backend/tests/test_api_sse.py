@@ -503,6 +503,22 @@ async def test_jwt_auth_and_byok_quota_validation(api_env: ApiFakeDb, monkeypatc
         )
         assert allowed.status_code == 201
 
+        # Modern Gemini AQ. BYOK key with frontend headers also bypasses 3/3 quota
+        allowed_gemini_aq = await client.post(
+            "/api/runs",
+            headers={
+                "Authorization": f"Bearer {jwt_token}",
+                "X-BYOK-Key": "AQ.test_dummy_gemini_key_1234567890",
+                "X-BYOK-Provider": "gemini",
+                "X-BYOK-Model": "gemini-3.5-flash-lite",
+            },
+            json={
+                "goal": "Design system architecture #5 with Gemini AQ BYOK",
+                "models": {"architect": "gemini", "critic": "groq", "judge": "gemini"},
+            },
+        )
+        assert allowed_gemini_aq.status_code == 201
+
 
 @pytest.mark.asyncio
 async def test_langfuse_observability_degrades_cleanly_to_noop(monkeypatch):

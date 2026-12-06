@@ -527,6 +527,39 @@ export default function CouncilExecStudio() {
     setByokModel(DEFAULT_BYOK_MODELS[nextProvider] ?? "");
   }
 
+  function handleByokKeyChange(nextKey: string) {
+    setByokKey(nextKey);
+    const trimmed = nextKey.trim();
+    if (!trimmed) return;
+    if (trimmed.startsWith("AIza") || trimmed.startsWith("AQ.")) {
+      if (byokProvider !== "gemini") {
+        setByokProvider("gemini");
+        setByokModel(DEFAULT_BYOK_MODELS.gemini);
+      }
+    } else if (trimmed.startsWith("gsk_")) {
+      if (byokProvider !== "groq") {
+        setByokProvider("groq");
+        setByokModel(DEFAULT_BYOK_MODELS.groq);
+      }
+    } else if (trimmed.startsWith("sk-or-")) {
+      if (byokProvider !== "openrouter") {
+        setByokProvider("openrouter");
+        setByokModel(DEFAULT_BYOK_MODELS.openrouter);
+      }
+    } else if (trimmed.startsWith("sk-ant-")) {
+      if (byokProvider !== "anthropic") {
+        setByokProvider("anthropic");
+        setByokModel(DEFAULT_BYOK_MODELS.anthropic);
+      }
+    } else if (trimmed.startsWith("sk-") && byokProvider !== "openai") {
+      setByokProvider("openai");
+      setByokModel(DEFAULT_BYOK_MODELS.openai);
+    }
+    if (errorMsg && formatApiError(errorMsg).isQuota) {
+      setErrorMsg(null);
+    }
+  }
+
   function addConstraintTag() {
     const trimmed = constraintInput.trim().slice(0, 120);
     if (trimmed && constraints.length < 8 && !constraints.includes(trimmed)) {
@@ -1349,7 +1382,12 @@ export default function CouncilExecStudio() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowByok(false)}
+                    onClick={() => {
+                      if (byokKey.trim() && errorMsg && formatApiError(errorMsg).isQuota) {
+                        setErrorMsg(null);
+                      }
+                      setShowByok(false);
+                    }}
                     className="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
                   >
                     Done
@@ -1428,7 +1466,7 @@ export default function CouncilExecStudio() {
                   <input
                     type="password"
                     value={byokKey}
-                    onChange={(e) => setByokKey(e.target.value)}
+                    onChange={(e) => handleByokKeyChange(e.target.value)}
                     placeholder="X-BYOK-Key (memory only)"
                     className="bg-canvas-base/80 border border-white/[0.1] rounded-xl px-3 py-2 font-mono text-[11px] text-[#FAFAFA]"
                   />
