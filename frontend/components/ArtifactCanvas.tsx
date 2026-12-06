@@ -224,7 +224,7 @@ export default function ArtifactCanvas({
   return (
     <div className="w-full flex flex-col items-center gap-4">
       {/* Top Bar: Pinned Segmented Pill Switcher + Copy MD / Share Link */}
-      <div className="sticky top-0 z-20 max-w-[760px] w-full py-2 -mt-2 bg-[#0A0C12]/85 backdrop-blur-xl rounded-full px-2 flex flex-wrap items-center justify-between gap-3 border border-white/[0.06]">
+      <div className="sticky top-0 z-20 max-w-[760px] w-full py-2 -mt-2 bg-[#0A0C12]/90 backdrop-blur-md rounded-full px-2 flex flex-wrap items-center justify-between gap-3 border border-white/[0.06]">
         <div
           role="tablist"
           aria-label="Artifact views"

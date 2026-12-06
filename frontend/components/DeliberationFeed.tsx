@@ -493,11 +493,13 @@ export default function DeliberationFeed({
               transition={{ duration: 0.18 }}
               className={`rounded-xl border transition-colors overflow-hidden ${isFailed
                 ? "bg-rose-500/10 border-rose-500/40"
-                : isExpanded && isJudge
+                : isExecutingThis && isJudge
                   ? "bg-white/[0.04] prism-active"
-                  : isExpanded
-                    ? "bg-white/[0.04] border-white/[0.12]"
-                    : "bg-white/[0.03] border-white/[0.06] hover:border-white/[0.14]"
+                  : isExpanded && isJudge
+                    ? "bg-white/[0.04] border-sem-violet/40"
+                    : isExpanded
+                      ? "bg-white/[0.04] border-white/[0.12]"
+                      : "bg-white/[0.03] border-white/[0.06] hover:border-white/[0.14]"
                 }`}
             >
               <button

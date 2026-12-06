@@ -79,6 +79,8 @@ export default function InteractiveDotCanvas() {
           "--my": "40vh",
           "--px": "0px",
           "--py": "0px",
+          contain: "strict",
+          transform: "translateZ(0)",
         } as React.CSSProperties
       }
     >
