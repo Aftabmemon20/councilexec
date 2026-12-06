@@ -71,6 +71,36 @@ function toolFamilyMatch(callTool: string, resultTool: string): boolean {
   return false;
 }
 
+function formatApiError(raw: string): {
+  title: string;
+  message: string;
+  isQuota: boolean;
+} {
+  let msg = (raw || "").trim();
+  if (msg.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(msg) as { detail?: unknown; message?: unknown };
+      if (typeof parsed.detail === "string" && parsed.detail.trim()) {
+        msg = parsed.detail.trim();
+      } else if (typeof parsed.message === "string" && parsed.message.trim()) {
+        msg = parsed.message.trim();
+      }
+    } catch {
+      // Keep original text if not valid JSON
+    }
+  }
+  const lower = msg.toLowerCase();
+  const isQuota =
+    lower.includes("quota") ||
+    lower.includes("x-byok-key") ||
+    lower.includes("3/3 runs");
+  return {
+    title: isQuota ? "Daily Free Quota Reached" : "Request Error",
+    message: msg || "An unexpected error occurred.",
+    isQuota,
+  };
+}
+
 function buildFallbackHeadline(nodeName: string, bullets: string[]): string {
   if (bullets.length > 0) return bullets[0];
   switch (nodeName) {
@@ -1577,11 +1607,54 @@ export default function CouncilExecStudio() {
             </div>
           </motion.form>
 
-          {errorMsg && (
-            <div className="floating-frost rounded-2xl border-rose-500/40 px-4 py-3 text-xs font-mono text-rose-300 whitespace-pre-wrap">
-              {errorMsg}
-            </div>
-          )}
+          {errorMsg && (() => {
+            const err = formatApiError(errorMsg);
+            return (
+              <div
+                role="alert"
+                className={`floating-frost rounded-2xl px-4 py-3.5 flex items-start justify-between gap-3 border ${
+                  err.isQuota
+                    ? "border-sem-amber/35 bg-sem-amber/[0.06]"
+                    : "border-rose-500/35 bg-rose-500/[0.06]"
+                }`}
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <span
+                    className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                      err.isQuota ? "bg-sem-amber" : "bg-rose-400"
+                    }`}
+                  />
+                  <div className="space-y-1 min-w-0">
+                    <div className="text-xs font-semibold text-[#FAFAFA]">
+                      {err.title}
+                    </div>
+                    <p className="text-[12.5px] text-[#D4D4D8] leading-relaxed">
+                      {err.message}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {err.isQuota && (
+                    <button
+                      type="button"
+                      onClick={() => setShowByok(true)}
+                      className="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#06070B] transition-colors cursor-pointer"
+                    >
+                      Add API Key
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Dismiss error"
+                    onClick={() => setErrorMsg(null)}
+                    className="px-2 py-1 rounded-full text-xs text-[#71717A] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* 3 Quiet Clickable Example Prompt Chips */}
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -1671,11 +1744,37 @@ export default function CouncilExecStudio() {
               )}
             </motion.div>
 
-            {errorMsg && (
-              <div className="rounded-xl bg-rose-500/10 border border-rose-500/35 px-3.5 py-2.5 text-[11.5px] font-mono text-rose-300 whitespace-pre-wrap">
-                {errorMsg}
-              </div>
-            )}
+            {errorMsg && (() => {
+              const err = formatApiError(errorMsg);
+              return (
+                <div
+                  role="alert"
+                  className={`rounded-xl px-3.5 py-2.5 flex items-start justify-between gap-2.5 border ${
+                    err.isQuota
+                      ? "border-sem-amber/35 bg-sem-amber/[0.06]"
+                      : "border-rose-500/35 bg-rose-500/[0.06]"
+                  }`}
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11.5px] font-semibold text-[#FAFAFA]">
+                      {err.title}
+                    </div>
+                    <p className="text-[11.5px] text-[#D4D4D8] leading-relaxed">
+                      {err.message}
+                    </p>
+                  </div>
+                  {err.isQuota && (
+                    <button
+                      type="button"
+                      onClick={() => setShowByok(true)}
+                      className="shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#FAFAFA] text-[#06070B] cursor-pointer"
+                    >
+                      Add Key
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Vertical Collapsible Step Timeline */}
             <DeliberationFeed
