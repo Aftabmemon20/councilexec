@@ -63,9 +63,10 @@ def test_lint_mermaid_catches_unquoted_parens_and_accepts_valid_and_cylinders():
 
 
 def test_sanitize_mermaid_quotes_special_pipe_edge_labels():
-    raw = "flowchart TB\n  Client -->|HTTP POST (Payload <= 256KB)| API"
+    raw = "flowchart TB\n  Client -->|HTTP POST (Payload <= 256KB)| API\n  style API fill:#e1f5fe,stroke:#0288d1"
     sanitized = sanitize_mermaid(raw)
-    assert sanitized == 'flowchart TB\n  Client -->|"HTTP POST (Payload <= 256KB)"| API'
+    assert 'Client -->|"HTTP POST (Payload <= 256KB)"| API' in sanitized
+    assert "style API fill:#141722,stroke:#0288d1,color:#FAFAFA" in sanitized
     ok, err = lint_mermaid(sanitized)
     assert ok is True
     assert err is None

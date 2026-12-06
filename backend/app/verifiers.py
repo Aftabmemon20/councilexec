@@ -226,12 +226,34 @@ _MERMAID_EDGE_LABEL_RE = re.compile(
     r"((?:<)?(?:-\.+-|-{2,}|={2,})(?:[>ox])?)\s*\|([^|\r\n]+)\|"
 )
 _MERMAID_EDGE_SPECIAL_CHARS_RE = re.compile(r"[()\[\]{}<>:;&]")
+_MERMAID_STYLE_LINE_RE = re.compile(r"^\s*(?:style|classDef)\b", re.IGNORECASE)
+_MERMAID_FILL_RE = re.compile(r"\bfill\s*:\s*([^,\s;]+)", re.IGNORECASE)
+
+
+def _is_light_mermaid_color(token: str) -> bool:
+    c = token.strip().lower()
+    if c == "white" or c.startswith("light") or c in {
+        "aliceblue", "antiquewhite", "azure", "beige", "bisque", "blanchedalmond",
+        "cornsilk", "floralwhite", "ghostwhite", "honeydew", "ivory", "lavender",
+        "lavenderblush", "lemonchiffon", "linen", "mintcream", "mistyrose", "moccasin",
+        "oldlace", "papayawhip", "peachpuff", "seashell", "snow", "wheat", "whitesmoke",
+    }:
+        return True
+    m = re.match(r"^#([0-9a-f]{3}|[0-9a-f]{6})$", c)
+    if not m:
+        return False
+    h = m.group(1)
+    if len(h) == 3:
+        h = "".join(ch * 2 for ch in h)
+    r, g, b = int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 0.35
 
 
 def sanitize_mermaid(mermaid_code: str | None) -> str:
     """
     Deterministically wrap unquoted pipe edge labels `|...|` containing special
-    characters in straight double quotes `|"..."|` and escape inner quotes as `#quot;`.
+    characters in straight double quotes `|"..."|` and replace light-mode pastel
+    `fill:` colors in `style`/`classDef` lines so white text remains legible.
     """
     code = (mermaid_code or "").strip()
     code = re.sub(r"^```(?:mermaid)?\s*", "", code)
@@ -249,7 +271,21 @@ def sanitize_mermaid(mermaid_code: str | None) -> str:
             return f'{arrow}|"{escaped}"|'
         return match.group(0)
 
-    return _MERMAID_EDGE_LABEL_RE.sub(_quote_edge, code)
+    edge_quoted = _MERMAID_EDGE_LABEL_RE.sub(_quote_edge, code)
+
+    fixed_lines: list[str] = []
+    for line in edge_quoted.splitlines():
+        if _MERMAID_STYLE_LINE_RE.match(line):
+            updated = _MERMAID_FILL_RE.sub(
+                lambda m: "fill:#141722" if _is_light_mermaid_color(m.group(1)) else m.group(0),
+                line,
+            )
+            if updated != line and not re.search(r"\bcolor\s*:", updated, re.IGNORECASE):
+                updated = f"{updated},color:#FAFAFA"
+            fixed_lines.append(updated)
+        else:
+            fixed_lines.append(line)
+    return "\n".join(fixed_lines)
 
 
 def clean_mermaid_fences(mermaid_code: str | None) -> str:

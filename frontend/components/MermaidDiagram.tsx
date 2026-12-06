@@ -11,6 +11,59 @@ interface Props {
 const MERMAID_EDGE_LABEL_RE =
   /((?:<)?(?:-\.+-|-{2,}|={2,})(?:[>ox])?)\s*\|([^|\r\n]+)\|/g;
 const MERMAID_EDGE_SPECIAL_CHARS_RE = /[()\[\]{}<>:;&]/;
+const MERMAID_STYLE_LINE_RE = /^\s*(?:style|classDef)\b/i;
+const MERMAID_FILL_RE = /\bfill\s*:\s*([^,\s;]+)/gi;
+
+function isLightColor(token: string): boolean {
+  const c = token.trim().toLowerCase();
+  if (
+    c === "white" ||
+    c.startsWith("light") ||
+    [
+      "aliceblue",
+      "antiquewhite",
+      "azure",
+      "beige",
+      "bisque",
+      "blanchedalmond",
+      "cornsilk",
+      "floralwhite",
+      "ghostwhite",
+      "honeydew",
+      "ivory",
+      "lavender",
+      "lavenderblush",
+      "lemonchiffon",
+      "linen",
+      "mintcream",
+      "mistyrose",
+      "moccasin",
+      "oldlace",
+      "papayawhip",
+      "peachpuff",
+      "seashell",
+      "snow",
+      "wheat",
+      "whitesmoke",
+    ].includes(c)
+  ) {
+    return true;
+  }
+  const hexMatch = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  if (!hexMatch) return false;
+  let hex = hexMatch[1];
+  if (hex.length === 3) {
+    hex = hex
+      .split("")
+      .map((ch) => ch + ch)
+      .join("");
+  }
+  const r = parseInt(hex.slice(0, 2), 16) / 255;
+  const g = parseInt(hex.slice(2, 4), 16) / 255;
+  const b = parseInt(hex.slice(4, 6), 16) / 255;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.35;
+}
 
 export function sanitizeMermaid(raw: string): string {
   const cleaned = (raw || "")
@@ -20,7 +73,7 @@ export function sanitizeMermaid(raw: string): string {
     .trim();
   if (!cleaned) return "";
 
-  return cleaned.replace(
+  const edgeQuoted = cleaned.replace(
     MERMAID_EDGE_LABEL_RE,
     (full, arrow: string, rawLabel: string) => {
       const label = rawLabel.trim();
@@ -34,6 +87,21 @@ export function sanitizeMermaid(raw: string): string {
       return full;
     }
   );
+
+  // Replace light-mode pastel fills in style/classDef with dark surface so #FAFAFA text stays legible
+  return edgeQuoted
+    .split("\n")
+    .map((line) => {
+      if (!MERMAID_STYLE_LINE_RE.test(line)) return line;
+      let updated = line.replace(MERMAID_FILL_RE, (m, colorVal: string) =>
+        isLightColor(colorVal) ? "fill:#141722" : m
+      );
+      if (updated !== line && !/\bcolor\s*:/i.test(updated)) {
+        updated = `${updated},color:#FAFAFA`;
+      }
+      return updated;
+    })
+    .join("\n");
 }
 
 export default function MermaidDiagram({
